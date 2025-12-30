@@ -139,23 +139,36 @@ function StatCard({
   label,
   value,
   accent,
+  icon,
 }: {
   label: string;
   value: string;
   accent?: "emerald" | "amber" | "rose" | "sky";
+  icon?: string;
 }) {
-  const ring =
+  const bg =
     accent === "emerald"
-      ? "ring-emerald-400/40 dark:ring-emerald-500/30"
+      ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-800"
       : accent === "amber"
-      ? "ring-amber-400/40 dark:ring-amber-500/30"
+      ? "bg-amber-50 border-amber-200 dark:bg-amber-950/50 dark:border-amber-800"
       : accent === "rose"
-      ? "ring-rose-400/40 dark:ring-rose-500/30"
+      ? "bg-rose-50 border-rose-200 dark:bg-rose-950/50 dark:border-rose-800"
       : accent === "sky"
-      ? "ring-sky-400/40 dark:ring-sky-500/30"
-      : "ring-slate-200 dark:ring-slate-700";
+      ? "bg-sky-50 border-sky-200 dark:bg-sky-950/50 dark:border-sky-800"
+      : "bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700";
 
   const text =
+    accent === "emerald"
+      ? "text-emerald-700 dark:text-emerald-300"
+      : accent === "amber"
+      ? "text-amber-700 dark:text-amber-300"
+      : accent === "rose"
+      ? "text-rose-700 dark:text-rose-300"
+      : accent === "sky"
+      ? "text-sky-700 dark:text-sky-300"
+      : "text-slate-900 dark:text-slate-50";
+
+  const labelColor =
     accent === "emerald"
       ? "text-emerald-600 dark:text-emerald-400"
       : accent === "amber"
@@ -164,16 +177,19 @@ function StatCard({
       ? "text-rose-600 dark:text-rose-400"
       : accent === "sky"
       ? "text-sky-600 dark:text-sky-400"
-      : "text-slate-900 dark:text-slate-50";
+      : "text-slate-600 dark:text-slate-400";
 
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-2xl bg-white/60 px-4 py-5 ring-2 ${ring} backdrop-blur dark:bg-slate-900/50`}
+      className={`flex flex-col items-center justify-center rounded-3xl border-2 px-4 py-6 shadow-sm ${bg}`}
     >
-      <span className={`text-3xl font-bold tracking-tight ${text}`}>
+      {icon && <span className="mb-1 text-2xl">{icon}</span>}
+      <span className={`text-4xl font-black tracking-tight ${text}`}>
         {value}
       </span>
-      <span className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+      <span
+        className={`mt-2 text-sm font-semibold uppercase tracking-wide ${labelColor}`}
+      >
         {label}
       </span>
     </div>
@@ -300,9 +316,7 @@ function App() {
   const [theme, setTheme] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
     if (stored === "light" || stored === "dark") return stored;
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return "light"; // Default to light mode
   });
 
   const [toast, setToast] = useState<Toast | null>(null);
@@ -543,23 +557,30 @@ function App() {
       {/* ─── MAIN ───────────────────────────────────────────── */}
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
         {/* ── STAT CARDS ───────────────────────────────────── */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard
-            label="Total global"
+            label="Total"
             value={`${globalStats.total}h`}
             accent="sky"
+            icon="⏱️"
           />
           <StatCard
             label="Pagadas"
             value={`${globalStats.paid}h`}
             accent="emerald"
+            icon="✅"
           />
           <StatCard
             label="Pendientes"
             value={`${globalStats.unpaid}h`}
             accent="amber"
+            icon="💰"
           />
-          <StatCard label="Semana actual" value={`${weekStats.total}h`} />
+          <StatCard
+            label="Esta semana"
+            value={`${weekStats.total}h`}
+            icon="📅"
+          />
         </section>
 
         {/* ── INPUT CARD ───────────────────────────────────── */}
@@ -782,33 +803,45 @@ function App() {
           </div>
 
           {/* week summary */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <div className="flex flex-wrap gap-4">
-              <span className="text-slate-600 dark:text-slate-300">
-                Total:{" "}
-                <b className="text-slate-900 dark:text-slate-50">
+          <div className="mt-5 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+            <div className="mb-3 grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-slate-900">
+                <div className="text-2xl font-black text-slate-900 dark:text-slate-50">
                   {weekStats.total}h
-                </b>
-              </span>
-              <span className="text-emerald-600 dark:text-emerald-400">
-                Pagadas: <b>{weekStats.paid}h</b>
-              </span>
-              <span className="text-amber-600 dark:text-amber-400">
-                Pendientes: <b>{weekStats.unpaid}h</b>
-              </span>
+                </div>
+                <div className="text-xs font-semibold uppercase text-slate-500">
+                  Total
+                </div>
+              </div>
+              <div className="rounded-xl bg-emerald-100 p-3 shadow-sm dark:bg-emerald-900/40">
+                <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                  {weekStats.paid}h
+                </div>
+                <div className="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">
+                  Pagadas
+                </div>
+              </div>
+              <div className="rounded-xl bg-amber-100 p-3 shadow-sm dark:bg-amber-900/40">
+                <div className="text-2xl font-black text-amber-700 dark:text-amber-300">
+                  {weekStats.unpaid}h
+                </div>
+                <div className="text-xs font-semibold uppercase text-amber-600 dark:text-amber-400">
+                  Pendientes
+                </div>
+              </div>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => markWeekPaid(true)}
-                className="rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:hover:bg-emerald-800/50"
+                className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
-                Pagar semana
+                ✅ Pagar semana
               </button>
               <button
                 type="button"
                 onClick={() => markWeekPaid(false)}
-                className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
               >
                 Desmarcar
               </button>
