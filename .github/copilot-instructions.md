@@ -1,0 +1,6 @@
+- Verifica que el proyecto es una app Vite + React + TypeScript.
+- Usa Tailwind CSS v4 vía `@tailwindcss/vite` (no usar `npx tailwindcss init`).
+- No agregar backend ni base de datos.
+- Persistir datos en `localStorage` y proveer export/import JSON.
+- Mantener UI minimalista, moderna y accesible (inputs grandes, acciones claras).
+- Evitar dependencias UI pesadas salvo necesidad.
